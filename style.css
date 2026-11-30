@@ -58,30 +58,44 @@ body {
 }
 [hidden] { display: none !important; }
 
-/* The game page is one window-sized screen: a thin title bar, then the monitor filling the rest. */
-body.game { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+/* The game page is one window-sized screen: a thin title bar, then a squarish monitor.
+   The monitor's width follows the window's height, so it keeps its shape on wide screens. */
+body.game {
+  --monitor-w: min(920px, calc((100vh - 64px) * 1.3));
+  display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+}
+@supports (height: 100dvh) { body.game { --monitor-w: min(920px, calc((100dvh - 64px) * 1.3)); } }
 
 .bar {
   flex: none; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(4px, 1vh, 10px) clamp(10px, 2vw, 20px);
+  width: 100%; max-width: calc(var(--monitor-w) + 2 * clamp(6px, 1.5vw, 20px)); margin: 0 auto;
+  padding: clamp(6px, 1.2vh, 12px) clamp(6px, 1.5vw, 20px);
 }
 .bar h1 { font: 500 clamp(20px, 3.4vh, 30px)/1 var(--display); letter-spacing: -.01em; margin: 0; }
 .bar h1 em { color: var(--accent); }
-.bar nav { display: flex; gap: 18px; }
-.bar nav a {
-  font: 11px/1 var(--pixel-head); letter-spacing: .06em; color: var(--ink-2); text-decoration: none;
-  padding: 6px 0; border-bottom: 2px solid transparent;
+/* "Learn more": a small green-screen button, so the FYI page is easy to find. */
+.learn {
+  display: inline-flex; align-items: center; gap: 10px; flex: none;
+  padding: 8px 14px 8px 8px; border-radius: 8px; text-decoration: none;
+  background: #000; color: var(--px-green); font: 11px/1 var(--pixel-head); letter-spacing: .06em;
+  box-shadow: 0 0 0 2px var(--bezel-dk), 0 6px 16px -8px rgba(0, 0, 0, .6);
+  transition: transform .12s, box-shadow .12s;
 }
-.bar nav a:hover, .bar nav a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); outline: none; }
+.learn .q {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 4px;
+  background: var(--px-green); color: #000;
+}
+.learn:hover, .learn:focus-visible { background: var(--px-green); color: #000; outline: none; transform: translateY(-1px); }
+.learn:hover .q, .learn:focus-visible .q { background: #000; color: var(--px-green); }
 
 .wrap { flex: 1; min-height: 0; display: flex; justify-content: center; padding: 0 clamp(6px, 1.5vw, 20px) clamp(6px, 1.2vh, 14px); }
 
 /* ---- The monitor ---- */
 .crt {
   display: flex; flex-direction: column; min-height: 0;
-  width: 100%; max-width: 1200px;
+  width: 100%; max-width: var(--monitor-w);
   background: linear-gradient(var(--bezel), var(--bezel-dk));
-  border-radius: 16px; padding: clamp(6px, 1.2vh, 14px) clamp(6px, 1.2vh, 14px) 0;
+  border-radius: 18px; padding: clamp(8px, 1.8vh, 22px) clamp(8px, 1.8vh, 22px) 0;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, 0 18px 40px -18px rgba(27, 25, 22, .45);
 }
 .crt-foot {
@@ -102,7 +116,7 @@ body.game { display: flex; flex-direction: column; height: 100vh; height: 100dvh
   scrollbar-width: thin; scrollbar-color: #333 transparent;
   color: var(--px-text);
   padding: clamp(10px, 2.2vh, 26px) clamp(12px, 3vw, 28px);
-  font: clamp(16px, 2.7vh, 25px)/1.25 var(--pixel);
+  font: clamp(16px, 2.6vh, 24px)/1.25 var(--pixel);
 }
 /* Scanlines, purely decorative */
 .tube::after {
@@ -212,6 +226,7 @@ table { border-collapse: collapse; width: 100%; }
 
 @media (max-width: 560px) {
   .crt { border-radius: 12px; padding: 6px 6px 0; }
+  .learn { padding: 7px 10px 7px 7px; font-size: 10px; }
   .crt-foot .fine { font-size: 10px; }
   .screen { font-size: clamp(15px, 2.4vh, 19px); padding: 10px 12px; }
   .screen h2 { font-size: 12px; }
