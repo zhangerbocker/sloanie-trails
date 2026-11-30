@@ -233,7 +233,7 @@ function loan() {
 
 function storeIntro() {
   return {
-    html: `${scene('dome', 'Campus')}
+    html: `${trailStrip(0)}
       <h2 tabindex="-1">The COOP</h2>
       <p>Before you start, you should buy supplies. You have <span class="hi">${money(s.cash)}</span> in your account. I can sell you:</p>
       <ul class="list">${ITEMS.map((it) => `<li><span class="hi">${it.label}</span>: ${it.note}</li>`).join('')}</ul>

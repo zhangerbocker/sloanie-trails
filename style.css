@@ -58,20 +58,17 @@ body {
 }
 [hidden] { display: none !important; }
 
-/* The game page is one window-sized screen: a thin title bar, then a squarish monitor.
-   The monitor's width follows the window's height, so it keeps its shape on wide screens. */
-body.game {
-  --monitor-w: min(920px, calc((100vh - 64px) * 1.3));
-  display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
-}
-@supports (height: 100dvh) { body.game { --monitor-w: min(920px, calc((100dvh - 64px) * 1.3)); } }
+/* The game page is one window-sized screen: a thin title bar, then the monitor.
+   The monitor is drawn at one fixed design size (760px wide, 22px text, like the original)
+   and fit.js scales the whole thing as one piece to fit the window, so nothing shifts out of
+   line. --s is that scale. Phones skip the scaling and use a fluid layout instead (see the end). */
+body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
 .bar {
   flex: none; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  width: 100%; max-width: calc(var(--monitor-w) + 2 * clamp(6px, 1.5vw, 20px)); margin: 0 auto;
-  padding: clamp(6px, 1.2vh, 12px) clamp(6px, 1.5vw, 20px);
+  width: 100%; max-width: calc(760px * var(--s) + 32px); margin: 0 auto; padding: 10px 16px;
 }
-.bar h1 { font: 500 clamp(20px, 3.4vh, 30px)/1 var(--display); letter-spacing: -.01em; margin: 0; }
+.bar h1 { font: 500 clamp(22px, 3.4vh, 30px)/1 var(--display); letter-spacing: -.01em; margin: 0; }
 .bar h1 em { color: var(--accent); }
 /* "Learn more": a small green-screen button, so the FYI page is easy to find. */
 .learn {
@@ -88,26 +85,26 @@ body.game {
 .learn:hover, .learn:focus-visible { background: var(--px-green); color: #000; outline: none; transform: translateY(-1px); }
 .learn:hover .q, .learn:focus-visible .q { background: #000; color: var(--px-green); }
 
-.wrap { flex: 1; min-height: 0; display: flex; justify-content: center; padding: 0 clamp(6px, 1.5vw, 20px) clamp(6px, 1.2vh, 14px); }
+.wrap { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; padding: 0 16px 16px; }
 
-/* ---- The monitor ---- */
+/* ---- The monitor, at its design size ---- */
 .crt {
-  display: flex; flex-direction: column; min-height: 0;
-  width: 100%; max-width: var(--monitor-w);
+  flex: none; display: flex; flex-direction: column;
+  width: 760px; zoom: var(--s);
   background: linear-gradient(var(--bezel), var(--bezel-dk));
-  border-radius: 18px; padding: clamp(8px, 1.8vh, 22px) clamp(8px, 1.8vh, 22px) 0;
+  border-radius: 18px; padding: 26px 26px 0;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, 0 18px 40px -18px rgba(27, 25, 22, .45);
 }
 .crt-foot {
   flex: none; display: flex; align-items: center; gap: 8px;
-  font: 9px/1 var(--pixel-head); color: rgba(27, 25, 22, .5); padding: clamp(5px, .9vh, 9px) 4px; letter-spacing: .1em;
+  font: 10px/1 var(--pixel-head); color: rgba(27, 25, 22, .5); padding: 10px 6px 12px; letter-spacing: .1em;
 }
 .crt-foot .fine { margin-right: auto; font: 11px/1.2 var(--sans); letter-spacing: 0; }
 .led { width: 8px; height: 8px; border-radius: 50%; background: var(--px-green); box-shadow: 0 0 6px var(--px-green); }
 
-/* The tube holds the glass effects; the screen inside it scrolls only if a page is taller than the window. */
+/* The tube holds the glass effects. The screen inside is a fixed height; a page taller than that scrolls inside it. */
 .tube {
-  position: relative; flex: 1; min-height: 0;
+  position: relative; height: 730px;
   background: var(--px-bg); border-radius: 10px; overflow: hidden;
   box-shadow: inset 0 0 60px rgba(20, 245, 60, .06), inset 0 0 0 2px #111;
 }
@@ -115,8 +112,8 @@ body.game {
   height: 100%; overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: #333 transparent;
   color: var(--px-text);
-  padding: clamp(10px, 2.2vh, 26px) clamp(12px, 3vw, 28px);
-  font: clamp(16px, 2.6vh, 24px)/1.25 var(--pixel);
+  padding: 28px;
+  font: 22px/1.25 var(--pixel);
 }
 /* Scanlines, purely decorative */
 .tube::after {
@@ -127,27 +124,22 @@ body.game {
 @keyframes flicker { 50% { opacity: .7; } }
 
 .screen h2, .screen h3 {
-  font: clamp(11px, 1.8vh, 15px)/1.5 var(--pixel-head); color: var(--px-green); margin: 0 0 clamp(6px, 1.4vh, 14px); letter-spacing: .02em;
+  font: 15px/1.5 var(--pixel-head); color: var(--px-green); margin: 0 0 14px; letter-spacing: .02em;
 }
 .screen h2:focus { outline: none; }
 .screen h3 { font-size: 12px; margin-top: 16px; }
-.screen h2.title { font-size: clamp(16px, min(4.4vw, 4vh), 28px); text-align: center; color: var(--px-orange); margin-top: clamp(4px, 1.4vh, 14px); }
-.screen p { margin: 0 0 clamp(6px, 1.2vh, 12px); }
+.screen h2.title { font-size: 28px; text-align: center; color: var(--px-orange); margin-top: 14px; }
+.screen p { margin: 0 0 12px; }
 .screen .center { text-align: center; }
 .screen .dim { color: var(--px-dim); }
-.screen .small { font-size: .82em; }
+.screen .small { font-size: 18px; }
 .screen .hi { color: var(--px-orange); }
 .screen .bad { color: var(--px-violet); }
 .screen .ask { color: var(--px-green); margin-top: 14px; }
 .screen .ask::after { content: "▌"; animation: blink 1s steps(1) infinite; margin-left: 4px; }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* Art keeps its shape but never takes more than about a third of the window's height. */
-.scene {
-  display: block; width: 100%; max-width: calc(34vh * 160 / 64); height: auto; margin: 0 auto clamp(6px, 1.6vh, 16px);
-  image-rendering: pixelated; border: 2px solid #1a1a1a;
-}
-.scene.strip { max-width: calc(22vh * 160 / 40); }
+.scene { display: block; width: 100%; height: auto; image-rendering: pixelated; margin: 0 0 16px; border: 2px solid #1a1a1a; }
 .strip .walkers { transition: transform .7s steps(8); }
 .strip.walking .walkers { animation: bob .18s steps(1) infinite; }
 @keyframes bob { 50% { translate: 0 -1px; } }
@@ -166,7 +158,7 @@ body.game {
 .opt:disabled { color: #555; cursor: default; }
 .opt .k { color: var(--px-green); }
 .opt:hover .k, .opt:focus-visible .k { color: #000; }
-.cont { margin-top: clamp(6px, 1.6vh, 16px); }
+.cont { margin-top: 16px; }
 .cont .opt { color: var(--px-green); }
 
 .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 18px; margin: 0 0 14px; }
@@ -220,17 +212,23 @@ table { border-collapse: collapse; width: 100%; }
 
 .rush-hud { display: flex; justify-content: space-between; margin-bottom: 8px; }
 .rush {
-  display: block; width: 100%; max-width: calc(58vh * 160 / 100); margin: 0 auto; height: auto; aspect-ratio: 160 / 100;
+  display: block; width: 100%; height: auto; aspect-ratio: 160 / 100;
   image-rendering: pixelated; border: 2px solid #1a1a1a; touch-action: none; cursor: grab;
 }
 
-@media (max-width: 560px) {
-  .crt { border-radius: 12px; padding: 6px 6px 0; }
+/* Phones: no scaling. The monitor fills the space below the title bar and the text is sized for a small screen. */
+@media (max-width: 600px) {
+  .bar { max-width: none; padding: 8px 10px; }
   .learn { padding: 7px 10px 7px 7px; font-size: 10px; }
+  .wrap { align-items: stretch; padding: 0 6px 6px; }
+  .crt { zoom: 1; width: 100%; min-height: 0; border-radius: 12px; padding: 6px 6px 0; }
+  .tube { flex: 1; height: auto; min-height: 0; }
+  .crt-foot { padding: 6px 4px 8px; }
   .crt-foot .fine { font-size: 10px; }
-  .screen { font-size: clamp(15px, 2.4vh, 19px); padding: 10px 12px; }
+  .screen { font-size: 19px; padding: 12px; }
   .screen h2 { font-size: 12px; }
-  .scene { max-width: 100%; }
+  .screen h2.title { font-size: 18px; }
+  .screen .small { font-size: 16px; }
   .names label { grid-template-columns: 1fr; gap: 0; }
 }
 
