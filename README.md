@@ -18,6 +18,7 @@ game.js              screens and input; the only file that touches the DOM
 art.js               pixel art in the Apple II palette
 minigame.js          the Free Food Rush mini-game
 style.css            the look
+fyi/                 "Sloanie Trail 101", a field guide to the game (open it at /fyi/)
 docs/sloanie-trail.md  design notes and balance targets
 dev.js               local static server
 test/                engine tests (npm test)

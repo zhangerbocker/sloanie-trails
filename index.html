@@ -5,18 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Sloanie Trail</title>
   <meta name="description" content="An Oregon Trail–style game about surviving two years of the MIT Sloan MBA with your core team.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23C23B22'/><text x='50' y='71' font-size='62' font-family='Songti SC,serif' fill='%23FBF3EA' text-anchor='middle'>路</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23000'/><rect x='5' y='3' width='6' height='2' fill='%23fff'/><rect x='4' y='5' width='8' height='2' fill='%23fff'/><rect x='3' y='7' width='10' height='1' fill='%23fff'/><rect x='4' y='8' width='1' height='4' fill='%23fff'/><rect x='7' y='8' width='2' height='4' fill='%23fff'/><rect x='11' y='8' width='1' height='4' fill='%23fff'/><rect x='2' y='12' width='12' height='2' fill='%2314F53C'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Press+Start+2P&family=VT323&display=swap">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="game.js"></script>
 </head>
-<body>
+<body class="game">
   <header class="bar">
-    <span class="kicker" lang="zh-Hans" aria-hidden="true">路</span>
     <h1>The <em>Sloanie</em> Trail</h1>
-    <span class="eyebrow"><span lang="zh-Hans">斯隆之路</span> · A game</span>
+    <nav aria-label="Pages"><a href="fyi/">FYI</a></nav>
   </header>
 
   <main class="wrap">
@@ -26,11 +25,11 @@
           <noscript><p>The Sloanie Trail needs JavaScript to run.</p></noscript>
         </div>
       </div>
-      <div class="crt-foot" aria-hidden="true"><span class="led"></span> SLOAN ][</div>
+      <div class="crt-foot">
+        <span class="fine">A parody of <cite>The Oregon Trail</cite>. Not affiliated with MIT or MIT Sloan.</span>
+        <span class="led" aria-hidden="true"></span><span aria-hidden="true">SLOAN ][</span>
+      </div>
     </div>
   </main>
-
-  <footer class="fine"><span class="keys-hint">Number keys and Enter, or tap. </span>Your trip saves in this browser.
-    A loving parody of <cite>The Oregon Trail</cite> (MECC, 1971). Not affiliated with MIT or MIT Sloan.</footer>
 </body>
 </html>
