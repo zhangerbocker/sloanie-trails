@@ -106,7 +106,7 @@ body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height
 
 /* The tube holds the glass effects. The screen inside is a fixed height; a page taller than that scrolls inside it. */
 .tube {
-  position: relative; height: 580px;
+  position: relative; height: 595px;
   background: var(--px-bg); border-radius: 10px; overflow: hidden;
   box-shadow: inset 0 0 60px rgba(20, 245, 60, .06), inset 0 0 0 2px #111;
 }

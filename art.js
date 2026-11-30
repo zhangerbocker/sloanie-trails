@@ -194,6 +194,7 @@ export function trailStrip(progress, members = 5) {
   return `<svg class="scene strip" ${VIEWBOX(40)} shape-rendering="crispEdges" role="img" aria-label="Your team walking along Mass Ave">
     ${full(0, 40, 'K')}${stars(29, 8, FW, 18)}
     ${building(118, 8, 16, 24, 'w', 'O')}${building(136, 14, 18, 18, 'b', 'B')}${building(4, 16, 14, 16, 'o', 'O')}
+    ${building(-44, 12, 18, 20, 'v', 'W')}${building(-20, 20, 14, 12, 'w', 'O')}${building(166, 4, 16, 28, 'o', 'O')}${building(188, 16, 18, 16, 'v', 'W')}
     ${full(32, 8, 'w')}${full(35, 1, 'O')}
     <g class="walkers">${team(x, 22, Math.max(1, members))}</g>
   </svg>`;
