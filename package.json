@@ -1,0 +1,14 @@
+{
+  "name": "sloanie-trail",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An Oregon Trail-style game about surviving two years of the MIT Sloan MBA with your core team.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node dev.js",
+    "test": "node --test test/*.test.mjs"
+  }
+}
