@@ -95,6 +95,14 @@ export function sprite(name, x, y, px = 1, recolor = {}) {
   return out;
 }
 
+// The art is drawn on a 160-unit stage, framed with extra sky and ground on both sides so it
+// fills the wide monitor without getting taller: the frame runs from L to R (FW units wide).
+// On phones, CSS crops the frame back to the 160-unit stage (see .scene in style.css).
+const L = -50;
+const R = 210;
+const FW = R - L;
+const VIEWBOX = (h) => `viewBox="${L} 0 ${FW} ${h}" preserveAspectRatio="xMidYMid slice"`;
+
 const rect = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PALETTE[c] || c}"/>`;
 
 // A pixelated half-disc (domes) or full disc (globes, disco balls).
@@ -107,19 +115,21 @@ function disc(cx, cy, r, c, half = false, step = 2) {
   return out;
 }
 
-function stars(seed, n, w = 160, h = 34) {
+function stars(seed, n, w = FW, h = 34) {
   let out = '';
   let t = seed;
+  n = Math.round((n * w) / 160); // same density as on the 160-unit stage
   for (let i = 0; i < n; i++) {
     t = (t * 9301 + 49297) % 233280;
-    const x = Math.floor((t / 233280) * w);
+    const x = L + Math.floor((t / 233280) * w);
     t = (t * 9301 + 49297) % 233280;
     out += rect(x, Math.floor((t / 233280) * h), 1, 1, 'W');
   }
   return out;
 }
 
-const ground = (c = 'g') => rect(0, 56, 160, 8, c) + rect(0, 56, 160, 1, 'G');
+const full = (y, h, c) => rect(L, y, FW, h, c);
+const ground = (c = 'g') => full(56, 8, c) + full(56, 1, 'G');
 
 function greatDome(x, y) {
   return disc(x, y, 18, 'w', true) + disc(x, y - 2, 14, 'W', true) +
@@ -147,49 +157,51 @@ const SCENES = {
     rect(56, 14, 48, 9, 'K') + rect(56, 14, 48, 1, 'O') + rect(56, 22, 48, 1, 'O') +
     `<text x="80" y="21" text-anchor="middle" font-size="7" fill="${PALETTE.O}" font-family="monospace">MUDDY</text>` +
     rect(74, 42, 12, 14, 'K') + ground() + sprite('mug', 128, 44, 2),
-  exam: () => rect(0, 0, 160, 56, 'b') + disc(130, 16, 9, 'W') + rect(130, 9, 1, 7, 'K') + rect(130, 16, 5, 1, 'K') +
+  exam: () => full(0, 56, 'b') + disc(130, 16, 9, 'W') + rect(130, 9, 1, 7, 'K') + rect(130, 16, 5, 1, 'K') +
     rect(30, 36, 90, 4, 'O') + rect(34, 40, 3, 16, 'o') + rect(113, 40, 3, 16, 'o') +
     rect(50, 30, 16, 6, 'W') + rect(80, 30, 16, 6, 'W') + rect(52, 32, 10, 1, 'K') + rect(82, 32, 8, 1, 'K') +
     `<text x="72" y="22" text-anchor="middle" font-size="9" fill="${PALETTE.W}" font-family="monospace">15.401</text>` + ground('K'),
-  ball: () => rect(0, 0, 160, 56, 'K') + rect(80, 0, 1, 10, 'w') + disc(80, 15, 6, 'W') +
+  ball: () => full(0, 56, 'K') + rect(80, 0, 1, 10, 'w') + disc(80, 15, 6, 'W') +
     [[40, 20, 'V'], [120, 18, 'B'], [60, 30, 'G'], [100, 28, 'O']].map(([x, y, c]) => rect(x, y, 2, 2, c)).join('') +
     sprite('student', 54, 44) + sprite('student2', 64, 44) + sprite('student', 90, 44) + sprite('student2', 100, 44) + ground('v'),
-  plane: () => rect(0, 0, 160, 56, 'b') + disc(30, 14, 6, 'O') +
+  plane: () => full(0, 56, 'b') + disc(30, 14, 6, 'O') +
     rect(60, 22, 50, 6, 'W') + rect(104, 16, 6, 8, 'W') + rect(78, 14, 10, 8, 'w') + rect(78, 28, 10, 8, 'w') +
     [64, 70, 76, 82, 88, 94].map((x) => rect(x, 23, 3, 2, 'B')).join('') + ground(),
   office: () => stars(8, 12) + building(20, 10, 34, 46, 'b', 'B') + building(62, 20, 36, 36, 'w', 'O') +
     building(106, 4, 32, 52, 'v', 'W') + ground('K') + sprite('student', 72, 46),
-  globe: () => stars(11, 24, 160, 56) + disc(80, 30, 22, 'B') +
+  globe: () => stars(11, 24, FW, 56) + disc(80, 30, 22, 'B') +
     rect(66, 18, 14, 8, 'G') + rect(70, 26, 8, 12, 'G') + rect(86, 30, 12, 8, 'G') + rect(90, 22, 6, 6, 'G'),
-  stage: () => rect(0, 0, 160, 56, 'K') + rect(0, 0, 30, 56, 'v') + rect(130, 0, 30, 56, 'v') + rect(0, 0, 160, 6, 'V') +
+  stage: () => full(0, 56, 'K') + rect(L, 0, 30 - L, 56, 'v') + rect(130, 0, R - 130, 56, 'v') + full(0, 6, 'V') +
     `<polygon points="70,0 90,0 110,56 50,56" fill="${PALETTE.W}" opacity=".18"/>` +
-    sprite('student2', 76, 44) + rect(0, 54, 160, 2, 'O') + rect(0, 56, 160, 8, 'o'),
-  mountain: () => rect(0, 0, 160, 56, 'b') +
+    sprite('student2', 76, 44) + full(54, 2, 'O') + full(56, 8, 'o'),
+  mountain: () => full(0, 56, 'b') +
     `<polygon points="10,56 60,10 110,56" fill="${PALETTE.w}"/><polygon points="44,25 60,10 76,25 68,22 60,27 52,22" fill="${PALETTE.W}"/>` +
-    `<polygon points="70,56 115,18 160,56" fill="${PALETTE.W}"/>` + rect(0, 56, 160, 8, 'W') + sprite('student', 120, 46),
-  grad: (n) => stars(17, 10) + greatDome(80, 30) + rect(0, 54, 160, 10, 'g') + rect(0, 54, 160, 1, 'G') +
+    `<polygon points="70,56 115,18 160,56" fill="${PALETTE.W}"/>` +
+    `<polygon points="-56,56 -28,34 0,56" fill="${PALETTE.w}"/><polygon points="150,56 184,28 218,56" fill="${PALETTE.w}"/>` +
+    full(56, 8, 'W') + sprite('student', 120, 46),
+  grad: (n) => stars(17, 10) + greatDome(80, 30) + full(54, 10, 'g') + full(54, 1, 'G') +
     sprite('cap', 16, 8, 2, { K: PALETTE.B }) + sprite('cap', 124, 14, 2, { K: PALETTE.V }) + team(80 - n * 4.5, 44, n),
 };
 
 export function scene(id, label = '', members = 5) {
   const draw = SCENES[id] || SCENES.dome;
-  return `<svg class="scene" viewBox="0 0 160 64" shape-rendering="crispEdges" role="img" aria-label="${label}">${rect(0, 0, 160, 64, 'K')}${draw(members)}</svg>`;
+  return `<svg class="scene" ${VIEWBOX(64)} shape-rendering="crispEdges" role="img" aria-label="${label}">${full(0, 64, 'K')}${draw(members)}</svg>`;
 }
 
 // The travel strip: the team walking along Mass Ave toward the dome, `progress` 0..1 along the trail.
 export function trailStrip(progress, members = 5) {
   const x = 6 + Math.round(progress * 100);
-  return `<svg class="scene strip" viewBox="0 0 160 40" shape-rendering="crispEdges" role="img" aria-label="Your team walking along Mass Ave">
-    ${rect(0, 0, 160, 40, 'K')}${stars(29, 8, 160, 18)}
+  return `<svg class="scene strip" ${VIEWBOX(40)} shape-rendering="crispEdges" role="img" aria-label="Your team walking along Mass Ave">
+    ${full(0, 40, 'K')}${stars(29, 8, FW, 18)}
     ${building(118, 8, 16, 24, 'w', 'O')}${building(136, 14, 18, 18, 'b', 'B')}${building(4, 16, 14, 16, 'o', 'O')}
-    ${rect(0, 32, 160, 8, 'w')}${rect(0, 35, 160, 1, 'O')}
+    ${full(32, 8, 'w')}${full(35, 1, 'O')}
     <g class="walkers">${team(x, 22, Math.max(1, members))}</g>
   </svg>`;
 }
 
 export function tombstone(name) {
-  return `<svg class="scene" viewBox="0 0 160 64" shape-rendering="crispEdges" role="img" aria-label="A tombstone for ${name}">
-    ${rect(0, 0, 160, 64, 'K')}${stars(41, 16, 160, 40)}${disc(80, 22, 18, 'w', true)}${rect(62, 22, 36, 34, 'w')}
+  return `<svg class="scene" ${VIEWBOX(64)} shape-rendering="crispEdges" role="img" aria-label="A tombstone for ${name}">
+    ${full(0, 64, 'K')}${stars(41, 16, FW, 40)}${disc(80, 22, 18, 'w', true)}${rect(62, 22, 36, 34, 'w')}
     ${rect(78, 12, 4, 16, 'W')}${rect(72, 17, 16, 4, 'W')}${ground()}
   </svg>`;
 }
