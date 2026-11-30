@@ -13,26 +13,24 @@
   <script type="module" src="game.js"></script>
 </head>
 <body>
-  <div class="top">
+  <header class="bar">
+    <span class="kicker" lang="zh-Hans" aria-hidden="true">路</span>
+    <h1>The <em>Sloanie</em> Trail</h1>
     <span class="eyebrow"><span lang="zh-Hans">斯隆之路</span> · A game</span>
-  </div>
+  </header>
 
   <main class="wrap">
-    <section class="intro">
-      <p class="kicker" lang="zh-Hans">路</p>
-      <h1>The <em>Sloanie</em> Trail</h1>
-      <p class="lede">You and your core team set out from Orientation for Commencement at Killian Court. Manage your cash, your sleep, and your sanity. Try not to die of case-interview prep.</p>
-    </section>
-
     <div class="crt">
-      <div id="screen" class="screen" role="region" aria-label="Game screen">
-        <noscript><p>The Sloanie Trail needs JavaScript to run.</p></noscript>
+      <div class="tube">
+        <div id="screen" class="screen" role="region" aria-label="Game screen">
+          <noscript><p>The Sloanie Trail needs JavaScript to run.</p></noscript>
+        </div>
       </div>
       <div class="crt-foot" aria-hidden="true"><span class="led"></span> SLOAN ][</div>
     </div>
-
-    <p class="fine">Play with number keys and Enter, or tap the choices. Your trip saves automatically in this browser.<br>
-      A loving parody of <cite>The Oregon Trail</cite> (MECC, 1971). Not affiliated with MIT or MIT Sloan.</p>
   </main>
+
+  <footer class="fine"><span class="keys-hint">Number keys and Enter, or tap. </span>Your trip saves in this browser.
+    A loving parody of <cite>The Oregon Trail</cite> (MECC, 1971). Not affiliated with MIT or MIT Sloan.</footer>
 </body>
 </html>

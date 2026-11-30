@@ -11,7 +11,6 @@ import { playFoodRush } from './minigame.js';
 
 const SAVE_KEY = 'sloanie-trail:save';
 const HALL_KEY = 'sloanie-trail:hall';
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.getElementById('screen');
 
 let s = null;        // engine state
@@ -60,11 +59,8 @@ function show(fn) {
   root.innerHTML = html;
   const focus = root.querySelector('[autofocus]') || root.querySelector('h2');
   focus?.focus({ preventScroll: true });
-  // Once play starts, keep the monitor in view; the page intro sits above it.
-  const top = root.getBoundingClientRect().top;
-  if (fn !== prev && fn !== title && (top < 0 || top > window.innerHeight * 0.5)) {
-    root.closest('.crt').scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
-  }
+  // The monitor fills the window and scrolls on its own; each new screen starts at the top.
+  if (fn !== prev) root.scrollTop = 0;
   after?.();
 }
 
