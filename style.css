@@ -59,16 +59,18 @@ body {
 [hidden] { display: none !important; }
 
 /* The game page is one window-sized screen: a thin title bar, then the monitor.
-   The monitor is drawn at one fixed design size (760px wide, 22px text, like the original)
-   and fit.js scales the whole thing as one piece to fit the window, so nothing shifts out of
-   line. --s is that scale. Phones skip the scaling and use a fluid layout instead (see the end). */
+   Both are drawn at one fixed design size (1000px wide, 22px text) and fit.js scales them
+   together as one piece to fit the window, so they stay lined up and in proportion at any
+   window size or browser zoom. --s is that scale. Phones skip the scaling and use a fluid
+   layout instead (see the end). */
 body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
+/* Same width as the monitor, so the title lines up with its left edge and Learn more with its right. */
 .bar {
   flex: none; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  width: 100%; max-width: calc(760px * var(--s) + 32px); margin: 0 auto; padding: 10px 16px;
+  width: 1000px; zoom: var(--s); margin: 0 auto; padding: 14px 0;
 }
-.bar h1 { font: 500 clamp(22px, 3.4vh, 30px)/1 var(--display); letter-spacing: -.01em; margin: 0; }
+.bar h1 { font: 500 34px/1 var(--display); letter-spacing: -.01em; margin: 0; }
 .bar h1 em { color: var(--accent); }
 /* "Learn more": a small green-screen button, so the FYI page is easy to find. */
 .learn {
@@ -90,7 +92,7 @@ body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height
 /* ---- The monitor, at its design size ---- */
 .crt {
   flex: none; display: flex; flex-direction: column;
-  width: 760px; zoom: var(--s);
+  width: 1000px; zoom: var(--s);
   background: linear-gradient(var(--bezel), var(--bezel-dk));
   border-radius: 18px; padding: 26px 26px 0;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, 0 18px 40px -18px rgba(27, 25, 22, .45);
@@ -104,7 +106,7 @@ body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height
 
 /* The tube holds the glass effects. The screen inside is a fixed height; a page taller than that scrolls inside it. */
 .tube {
-  position: relative; height: 730px;
+  position: relative; height: 595px;
   background: var(--px-bg); border-radius: 10px; overflow: hidden;
   box-shadow: inset 0 0 60px rgba(20, 245, 60, .06), inset 0 0 0 2px #111;
 }
@@ -139,6 +141,7 @@ body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height
 .screen .ask::after { content: "▌"; animation: blink 1s steps(1) infinite; margin-left: 4px; }
 @keyframes blink { 50% { opacity: 0; } }
 
+/* The art's frame is wider than its 160-unit stage (see art.js); the monitor shows all of it. */
 .scene { display: block; width: 100%; height: auto; image-rendering: pixelated; margin: 0 0 16px; border: 2px solid #1a1a1a; }
 .strip .walkers { transition: transform .7s steps(8); }
 .strip.walking .walkers { animation: bob .18s steps(1) infinite; }
@@ -146,7 +149,7 @@ body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height
 
 /* Choices look like typed menu lines until hovered */
 .menu { display: grid; gap: 2px; margin: 4px 0 0; }
-.menu.cols { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); column-gap: 18px; }
+.menu.cols { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); column-gap: 18px; }
 .opt, .pm {
   font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left;
   padding: 4px 8px; margin-left: -8px; border-radius: 2px;
@@ -212,13 +215,14 @@ table { border-collapse: collapse; width: 100%; }
 
 .rush-hud { display: flex; justify-content: space-between; margin-bottom: 8px; }
 .rush {
-  display: block; width: 100%; height: auto; aspect-ratio: 160 / 100;
+  display: block; width: 100%; max-width: 600px; margin: 0 auto; height: auto; aspect-ratio: 160 / 100;
   image-rendering: pixelated; border: 2px solid #1a1a1a; touch-action: none; cursor: grab;
 }
 
 /* Phones: no scaling. The monitor fills the space below the title bar and the text is sized for a small screen. */
 @media (max-width: 600px) {
-  .bar { max-width: none; padding: 8px 10px; }
+  .bar { zoom: 1; width: auto; margin: 0; padding: 8px 10px; }
+  .bar h1 { font-size: 22px; }
   .learn { padding: 7px 10px 7px 7px; font-size: 10px; }
   .wrap { align-items: stretch; padding: 0 6px 6px; }
   .crt { zoom: 1; width: 100%; min-height: 0; border-radius: 12px; padding: 6px 6px 0; }
@@ -226,6 +230,9 @@ table { border-collapse: collapse; width: 100%; }
   .crt-foot { padding: 6px 4px 8px; }
   .crt-foot .fine { font-size: 10px; }
   .screen { font-size: 19px; padding: 12px; }
+  /* crop the art back to its 160-unit stage so it isn't tiny on a narrow screen */
+  .scene { aspect-ratio: 160 / 64; }
+  .scene.strip { aspect-ratio: 160 / 40; }
   .screen h2 { font-size: 12px; }
   .screen h2.title { font-size: 18px; }
   .screen .small { font-size: 16px; }
