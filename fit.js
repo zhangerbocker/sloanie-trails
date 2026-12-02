@@ -9,14 +9,14 @@ const GUTTER = 16; // space left at the sides and bottom of the window, in scree
 
 const body = document.body;
 const bar = document.querySelector('.bar');
-const crt = document.querySelector('.crt');
+const stage = document.querySelector('.stage'); // the monitor, plus the leaderboard on wide screens
 const phone = window.matchMedia('(max-width: 600px)');
 
 function fit() {
   if (phone.matches) { body.style.setProperty('--s', 1); return; }
   const current = parseFloat(getComputedStyle(body).getPropertyValue('--s')) || 1;
   // drawn sizes are already zoomed by `current`, so divide it out to get design sizes
-  const box = crt.getBoundingClientRect();
+  const box = stage.getBoundingClientRect();
   const designW = box.width / current;
   const designH = (box.height + bar.getBoundingClientRect().height) / current;
   const availW = document.documentElement.clientWidth - 2 * GUTTER;

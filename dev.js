@@ -1,10 +1,12 @@
 // dev.js — local server for the Sloanie Trail. No packages; Node 20 or later.
-// Serves the game at / and answers 404 for files that stay private.
+// Serves the game at /, runs /api/leaderboard (scores kept in memory unless Redis is configured),
+// and answers 404 for files that stay private.
 
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import leaderboard from './api/leaderboard.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -20,7 +22,8 @@ const TYPES = {
   '.ico': 'image/x-icon',
 };
 
-const BLOCKED_DIRS = new Set(['test', 'docs', 'node_modules']);
+const BLOCKED_DIRS = new Set(['api', 'test', 'docs', 'node_modules']);
+const MAX_BODY = 4 * 1024; // bytes; a score is tiny
 const BLOCKED_FILES = new Set(['dev.js', 'package.json', 'vercel.json', 'readme.md']);
 
 function notFound(res) {
@@ -37,7 +40,20 @@ function isForbidden(relative) {
   return segments.length === 1 && BLOCKED_FILES.has(segments[0].toLowerCase());
 }
 
+// Gives the Vercel-style handler a parsed JSON body, like Vercel does.
+function runApi(req, res, handler) {
+  let body = '';
+  let tooBig = false;
+  req.on('data', (chunk) => { if ((body += chunk).length > MAX_BODY) tooBig = true; });
+  req.on('end', () => {
+    if (tooBig) { res.statusCode = 413; return res.end(); }
+    try { req.body = body ? JSON.parse(body) : undefined; } catch { req.body = body; }
+    Promise.resolve(handler(req, res)).catch(() => { if (!res.headersSent) { res.statusCode = 500; res.end(); } });
+  });
+}
+
 const server = http.createServer((req, res) => {
+  if (req.url.split('?')[0] === '/api/leaderboard') return runApi(req, res, leaderboard);
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.statusCode = 405;
     res.setHeader('allow', 'GET, HEAD');

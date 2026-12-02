@@ -19,6 +19,7 @@
   </header>
 
   <main class="wrap">
+    <div class="stage">
     <div class="crt">
       <div class="tube">
         <div id="screen" class="screen" role="region" aria-label="Game screen">
@@ -30,7 +31,21 @@
         <span class="led" aria-hidden="true"></span><span aria-hidden="true">SLOAN ][</span>
       </div>
     </div>
+
+    <aside class="board" aria-labelledby="board-title">
+      <h2 id="board-title">Leaderboard</h2>
+      <p class="board-sub">Top graduates, everyone who's played</p>
+      <p class="starts-line board-count" hidden></p>
+      <table class="board-table">
+        <thead><tr><th class="rk">#</th><th class="nm">Name</th><th class="pt">Points</th></tr></thead>
+        <tbody id="board-rows"></tbody>
+      </table>
+      <p id="board-status" class="board-status" role="status">Loading…</p>
+      <p class="board-foot">Graduate to post your score under the name you start with.</p>
+    </aside>
+    </div>
   </main>
+  <script type="module" src="board.js"></script>
   <script type="module" src="fit.js"></script>
 </body>
 </html>

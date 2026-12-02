@@ -8,6 +8,7 @@ import {
 } from './data.js';
 import { scene, trailStrip, tombstone } from './art.js';
 import { playFoodRush } from './minigame.js';
+import { loadScores, postScore, latestScores, scoreRows, countStart, startsLine } from './board.js';
 
 const SAVE_KEY = 'sloanie-trail:save';
 const HALL_KEY = 'sloanie-trail:hall';
@@ -85,9 +86,10 @@ document.addEventListener('keydown', (e) => {
 
 function title() {
   const saved = savedGame();
+  // a returning player most likely wants to pick up where they left off, so that comes first
   const items = [
-    ['Travel the trail', '', () => { setup = {}; show(chooseProfession); }],
     ...(saved ? [['Continue your saved trip', `(${esc(saved.team[0].name)}, week ${saved.week})`, () => { s = saved; toTrail(); }]] : []),
+    [saved ? 'Start a new trip' : 'Travel the trail', '', () => { setup = {}; show(chooseProfession); }],
     ['Learn about the trail', '', () => show(learn(0))],
     ['See the Sloanie Hall of Fame', '', () => show(hallOfFame)],
   ];
@@ -95,6 +97,7 @@ function title() {
     html: `${scene('dome', 'The MIT Great Dome at night')}
       <h2 tabindex="-1" class="title">The Sloanie Trail</h2>
       <p class="center dim">Two years. One core team. ${TOTAL_UNITS} units by Commencement.</p>
+      <p class="center starts-line title-count"${startsLine() ? '' : ' hidden'}>${esc(startsLine())}</p>
       <div class="menu">${items.map(([label, note], i) => opt(String(i + 1), label, { note })).join('')}</div>${prompt()}`,
     keys: Object.fromEntries(items.map(([, , go], i) => [String(i + 1), go])),
   };
@@ -107,7 +110,7 @@ const LEARN = [
   "Before leaving, you'll stock up at The COOP. Your team eats more when it sleeps less, recruiting needs business-casual outfits, and laptops always die the night before a deliverable.",
   'Along the way you will face core exams, exploding offers, snowstorms on Mass Ave, and the Sloan flu. A lighter course load is easier on your team, but you might come up short on units. Free food is out there if you are fast.',
   `Recruiting is the big one. Accepting a solid internship is safe, but a great one turns into a full-time return offer ${pct(RETURN_ODDS.great)} of the time (a solid one, ${pct(RETURN_ODDS.ok)}). Great internships go to people who network hard: Pre-F(x), treks, coffee chats, late nights.`,
-  'Your score depends on who makes it to graduation, your grades, your network, your offers, and what is left in your pockets. The less you start with, the more points you earn: ex-nonprofit folks earn triple.',
+  'Your score depends on who makes it to graduation, your grades, your network, your offers, and what is left in your pockets. The less you start with, the more points you earn: ex-nonprofit folks earn triple. Graduate, and your score goes on the public leaderboard under the name you start with.',
 ];
 const learn = (i) => () => ({
   html: `<h2 tabindex="-1">Learn about the trail <span class="dim">(${i + 1}/${LEARN.length})</span></h2><p>${LEARN[i]}</p>${cont()}`,
@@ -116,13 +119,26 @@ const learn = (i) => () => ({
 
 function hallOfFame() {
   const rows = hall();
+  const local = rows.length
+    ? `<table class="hall"><thead><tr><th>Name</th><th>Points</th><th>Rating</th></tr></thead><tbody>
+        ${rows.slice(0, 5).map((r) => `<tr><td>${esc(r.name)}</td><td>${r.points.toLocaleString()}</td><td>${esc(r.title)}</td></tr>`).join('')}
+      </tbody></table>`
+    : '<p class="dim">No one has graduated yet on this computer.</p>';
   return {
     html: `<h2 tabindex="-1">The Sloanie Hall of Fame</h2>
-      ${rows.length ? `<table class="hall"><thead><tr><th>Name</th><th>Points</th><th>Rating</th></tr></thead><tbody>
-        ${rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.points.toLocaleString()}</td><td>${esc(r.title)}</td></tr>`).join('')}
-      </tbody></table>` : '<p class="dim">No one has graduated yet on this computer. Be the first.</p>'}
+      <div class="hall-cols">
+        <section><h3>Everyone</h3><table class="hall board-table"><tbody id="hall-everyone"></tbody></table>
+          <p class="dim small" id="hall-status">Loading…</p></section>
+        <section><h3>This computer</h3>${local}</section>
+      </div>
       ${cont()}`,
     keys: { Enter: () => show(title) },
+    async after() {
+      const { scores, ok } = await loadScores();
+      if (screen !== hallOfFame) return;
+      root.querySelector('#hall-everyone').innerHTML = scoreRows(scores);
+      root.querySelector('#hall-status').textContent = !ok ? 'The leaderboard is offline right now.' : scores.length ? '' : 'No one has graduated yet. Be the first.';
+    },
   };
 }
 
@@ -166,7 +182,7 @@ function chooseNames() {
         ${labels.map((l, i) => `<label><span>${l}</span><input maxlength="14" autocomplete="off" spellcheck="false"
           ${i === 0 ? 'autofocus' : ''} placeholder="${i ? DEFAULT_TEAM[i - 1] : 'You'}" value="${esc(setup.names?.[i] || '')}"></label>`).join('')}
       </form>
-      <p class="dim small">Leave a name blank to use the placeholder.</p>
+      <p class="dim small">If you graduate, <span class="hi">your</span> name (the first one) goes on the public leaderboard with your score, so pick one you're happy to share. Leave a name blank to use the placeholder.</p>
       ${cont('Done: press ENTER')}`,
     keys: { Enter: done },
     after() {
@@ -187,6 +203,7 @@ function chooseStart() {
       <div class="menu">${STARTS.map((st, i) => opt(String(i + 1), st.label, { note: st.note })).join('')}</div>${prompt()}`,
     keys: Object.fromEntries(STARTS.map((st, i) => [String(i + 1), () => {
       s = E.newGame({ ...setup, start: st.id, seed: (Math.random() * 2 ** 32) >>> 0 });
+      countStart();
       cart = {};
       loanAmount = null;
       show(loan);
@@ -642,7 +659,20 @@ function commencement() {
       </tbody></table>
       <p class="center">Your rating: <span class="hi">${rank}</span></p>
       <div class="menu">${opt('1', 'Copy your result to share')}${opt('2', 'See the Hall of Fame')}${opt('3', 'Travel the trail again')}</div>
+      <p class="dim small center" id="posted" role="status">${s.posted || 'Posting your score to the leaderboard…'}</p>
       <p class="dim small center" id="copied" role="status"></p>`,
+    async after() {
+      if (s.posted) return;
+      s.posted = 'Posting…';
+      const r = await postScore({
+        name: name === 'You' ? '' : name, points: b.total, title: rank,
+        survivors: E.alive(s).length, background: s.profession,
+      });
+      s.posted = !r.ok ? `Couldn't post to the leaderboard: ${r.error}.`
+        : r.rank ? `You're #${r.rank} on the leaderboard!` : 'Posted to the leaderboard (not in the top 100 yet).';
+      const line = root.querySelector('#posted');
+      if (line) line.textContent = s.posted;
+    },
     keys: {
       1: async () => {
         const note = root.querySelector('#copied');

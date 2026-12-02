@@ -63,12 +63,12 @@ body {
    together as one piece to fit the window, so they stay lined up and in proportion at any
    window size or browser zoom. --s is that scale. Phones skip the scaling and use a fluid
    layout instead (see the end). */
-body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+body.game { --s: 1; --stage-w: 1000px; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
 /* Same width as the monitor, so the title lines up with its left edge and Learn more with its right. */
 .bar {
   flex: none; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  width: 1000px; zoom: var(--s); margin: 0 auto; padding: 14px 0;
+  width: var(--stage-w); zoom: var(--s); margin: 0 auto; padding: 14px 0;
 }
 .bar h1 { font: 500 34px/1 var(--display); letter-spacing: -.01em; margin: 0; }
 .bar h1 em { color: var(--accent); }
@@ -89,10 +89,13 @@ body.game { --s: 1; display: flex; flex-direction: column; height: 100vh; height
 
 .wrap { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; padding: 0 16px 16px; }
 
+/* The stage is the monitor, plus the leaderboard beside it on wide screens. fit.js scales it as one piece. */
+.stage { flex: none; display: flex; align-items: stretch; gap: 20px; zoom: var(--s); }
+
 /* ---- The monitor, at its design size ---- */
 .crt {
   flex: none; display: flex; flex-direction: column;
-  width: 1000px; zoom: var(--s);
+  width: 1000px;
   background: linear-gradient(var(--bezel), var(--bezel-dk));
   border-radius: 18px; padding: 26px 26px 0;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, 0 18px 40px -18px rgba(27, 25, 22, .45);
@@ -207,6 +210,9 @@ table { border-collapse: collapse; width: 100%; }
 
 .hall th { text-align: left; color: var(--px-green); font-weight: normal; }
 .hall td, .hall th { padding: 4px 8px 4px 0; border-bottom: 1px dashed #222; }
+.hall-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; align-items: start; }
+.hall-cols h3 { margin-top: 0; }
+.hall-cols .board-table td { padding: 3px 0; }
 .score { max-width: 420px; margin: 0 auto 14px; }
 .score td { padding: 2px 0; }
 .score td:last-child { text-align: right; }
@@ -220,7 +226,35 @@ table { border-collapse: collapse; width: 100%; }
 }
 
 /* Phones: no scaling. The monitor fills the space below the title bar and the text is sized for a small screen. */
+/* ---- The leaderboard: a second, smaller screen in the same bezel ---- */
+.board {
+  display: none; flex: none; flex-direction: column; width: 280px;
+  background: #000; color: var(--px-text); border: 14px solid var(--bezel); border-radius: 18px;
+  padding: 20px 18px; box-shadow: inset 0 0 40px rgba(20, 245, 60, .06), 0 18px 40px -18px rgba(27, 25, 22, .45);
+}
+@media (min-width: 1100px) {
+  body.game { --stage-w: 1300px; }
+  .board { display: flex; }
+}
+.board h2 { font: 14px/1.4 var(--pixel-head); color: var(--px-orange); margin: 0 0 6px; letter-spacing: .04em; }
+.board-sub { font: 17px/1.2 var(--pixel); color: var(--px-dim); margin: 0 0 14px; }
+.board-count { font: 19px/1.2 var(--pixel); color: var(--px-green); margin: -6px 0 14px; }
+.title-count { color: var(--px-green); margin-top: -4px; }
+[hidden].starts-line { display: none; }
+.board-table { font: 21px/1.2 var(--pixel); }
+.board-table th { font: 9px/1 var(--pixel-head); color: var(--px-green); text-align: left; padding: 0 0 8px; font-weight: normal; letter-spacing: .04em; }
+.board-table td { padding: 5px 0; border-bottom: 1px dashed #222; }
+.board-table .rk { width: 2.2ch; color: var(--px-dim); }
+.board-table .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; padding-right: 8px; }
+.board-table .pt, .board-table th.pt { text-align: right; }
+.board-table tr:first-child td { color: var(--px-orange); }
+.board-table tr.me td { background: var(--px-green); color: #000; }
+.board-status { font: 18px/1.25 var(--pixel); color: var(--px-dim); margin: 12px 0 0; }
+.board-status:empty { display: none; }
+.board-foot { margin: auto 0 0; padding-top: 14px; font: 16px/1.25 var(--pixel); color: var(--px-dim); }
+
 @media (max-width: 600px) {
+  .stage { zoom: 1; width: 100%; }
   .bar { zoom: 1; width: auto; margin: 0; padding: 8px 10px; }
   .bar h1 { font-size: 22px; }
   .learn { padding: 7px 10px 7px 7px; font-size: 10px; }
@@ -237,6 +271,7 @@ table { border-collapse: collapse; width: 100%; }
   .screen h2.title { font-size: 18px; }
   .screen .small { font-size: 16px; }
   .names label { grid-template-columns: 1fr; gap: 0; }
+  .hall-cols { grid-template-columns: 1fr; }
 }
 
 @media (hover: none) { .screen .ask { display: none; } }
