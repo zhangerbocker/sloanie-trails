@@ -20,6 +20,7 @@ minigame.js          the Free Food Rush mini-game
 style.css            the look
 fit.js               scales the title bar, monitor and leaderboard together to fit the window
 board.js             the shared leaderboard panel and "players have started" counter
+qr.svg               QR code in the panel, linking to https://sloanie-trails.gxzhang.com
 api/leaderboard.js   the leaderboard's server function (Vercel), backed by Upstash Redis
 fyi/                 "Sloanie Trail 101", a field guide to the game (open it at /fyi/)
 docs/sloanie-trail.md  design notes and balance targets
